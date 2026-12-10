@@ -1,3 +1,44 @@
+<?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+session_start();
+require_once __DIR__ . '/Database/bd_conexion.php';
+
+$error = '';
+$registradoOk = isset($_GET['registrado']) && $_GET['registrado'] === '1';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $usuario = trim($_POST['usuario'] ?? '');
+    $clave   = $_POST['clave'] ?? '';
+
+    if ($usuario !== '' && $clave !== '') {
+        // Si tu tabla tiene columna id, puedes seleccionar: SELECT id, nombre, clave FROM usuarios WHERE nombre = ? LIMIT 1
+        $stmt = $conex->prepare("SELECT nombre, clave FROM usuarios WHERE nombre = ? LIMIT 1");
+        if ($stmt) {
+            $stmt->bind_param("s", $usuario);
+            $stmt->execute();
+            $resultado = $stmt->get_result();
+            $fila = $resultado ? $resultado->fetch_assoc() : null;
+            $stmt->close();
+
+            if ($fila && password_verify($clave, $fila['clave'])) {
+                session_regenerate_id(true);
+                $_SESSION['usuario'] = $fila['nombre'];
+                header('Location: index.php');
+                exit;
+            } else {
+                $error = "Usuario o contraseña incorrectos.";
+            }
+        } else {
+            $error = "Error al consultar la base de datos: " . $conex->error;
+        }
+    } else {
+        $error = "Ingrese su nombre de usuario y contraseña.";
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="es">
 

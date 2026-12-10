@@ -1,3 +1,44 @@
+<?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+require_once __DIR__ . '/Database/bd_conexion.php';
+
+$mensaje = '';
+$tipoAlerta = 'info';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $usuario   = trim($_POST['usuario'] ?? '');
+    $correo    = trim($_POST['correo'] ?? '');
+    $clave     = $_POST['clave'] ?? '';
+    $confirmar = $_POST['confirmar_clave'] ?? '';
+
+    if ($usuario !== '' && $correo !== '' && $clave !== '' && $clave === $confirmar) {
+        $claveHash = password_hash($clave, PASSWORD_DEFAULT);
+
+        $stmt = $conex->prepare("INSERT INTO usuarios (nombre, correo, clave) VALUES (?, ?, ?)");
+        if ($stmt) {
+            $stmt->bind_param("sss", $usuario, $correo, $claveHash);
+            if ($stmt->execute() && $stmt->affected_rows > 0) {
+                $stmt->close();
+                header('Location: login.php?registrado=1');
+                exit;
+            } else {
+                $mensaje = "Error al registrar: " . $stmt->error;
+                $tipoAlerta = 'danger';
+            }
+            $stmt->close();
+        } else {
+            $mensaje = "Error en la consulta: " . $conex->error;
+            $tipoAlerta = 'danger';
+        }
+    } else {
+        $mensaje = "Complete todos los campos y verifique que las contraseñas coincidan.";
+        $tipoAlerta = 'warning';
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="es">
 
@@ -16,9 +57,15 @@
         <h1 class="h4 fw-bold mb-1">registrarse</h1>
         <p class="small text-muted-bg mb-4">complete sus datos para crear una cuenta</p>
 
-<!-- FORMULARIO DE REGISTRO -->
-        <form id="formRegistro" action="registro.php" method="POST">
-            
+        <?php if ($mensaje !== ''): ?>
+            <div class="alert alert-<?= htmlspecialchars($tipoAlerta, ENT_QUOTES, 'UTF-8') ?> py-2 small" role="alert">
+                <?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
+
+        <!-- FORMULARIO DE REGISTRO -->
+        <form id="formRegistro" action="" method="POST">
+
             <!-- USUARIO -->
             <div class="mb-3">
                 <label for="usuario" class="form-label small fw-semibold mb-1">nombre de usuario</label>
@@ -41,6 +88,7 @@
                     </button>
                 </div>
             </div>
+
             <!-- CONFIRMAR CONTRASEÑA -->
             <div class="mb-4">
                 <label for="confirmarClave" class="form-label small fw-semibold mb-1">confirmar contraseña</label>
