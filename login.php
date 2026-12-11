@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($fila && password_verify($clave, $fila['clave'])) {
                 session_regenerate_id(true);
                 $_SESSION['usuario'] = $fila['nombre'];
-                header('Location: index.php');
+                header('Location: login.php');
                 exit;
             } else {
                 $error = "Usuario o contraseña incorrectos.";
