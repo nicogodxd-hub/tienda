@@ -17,6 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Si tu tabla tiene columna id, puedes seleccionar: SELECT id, nombre, clave FROM usuarios WHERE nombre = ? LIMIT 1
         $stmt = $conex->prepare("SELECT nombre, clave FROM usuarios WHERE nombre = ? LIMIT 1");
         if ($stmt) {
+
+        
             $stmt->bind_param("s", $usuario);
             $stmt->execute();
             $resultado = $stmt->get_result();
