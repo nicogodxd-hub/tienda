@@ -8,6 +8,8 @@ require_once __DIR__ . '/Database/bd_conexion.php';
 $mensaje = '';
 $tipoAlerta = 'info';
 
+
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $usuario   = trim($_POST['usuario'] ?? '');
     $correo    = trim($_POST['correo'] ?? '');
